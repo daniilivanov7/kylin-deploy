@@ -62,18 +62,18 @@ services:
   # ============================================
   # Mondrian OLAP Server на Tomcat
   # ============================================
-  mondrian:
-    image: tomcat:9-jdk11
-    container_name: mondrian
-    ports:
-      - "8080:8080"
-    volumes:
-      - ./mondrian/xmondrian.war:/usr/local/tomcat/webapps/xmondrian.war
-    depends_on:
-      kylin:
-        condition: service_healthy
-    networks:
-      - kylin-network
+  # mondrian:
+  #   image: tomcat:9-jdk11
+  #   container_name: mondrian
+  #   ports:
+  #     - "8080:8080"
+  #   volumes:
+  #     - ./mondrian/xmondrian.war:/usr/local/tomcat/webapps/xmondrian.war
+  #   depends_on:
+  #     kylin:
+  #       condition: service_healthy
+  #   networks:
+  #     - kylin-network
 
 networks:
   kylin-network:
