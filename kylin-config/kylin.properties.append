@@ -1,0 +1,30 @@
+
+# ========== ICEBERG + S3 CONFIGURATION ==========
+
+# Iceberg Spark extensions
+kylin.engine.spark-conf.spark.sql.extensions=org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions
+
+# Iceberg catalog (using Hive metastore)
+kylin.engine.spark-conf.spark.sql.catalog.spark_catalog=org.apache.iceberg.spark.SparkSessionCatalog
+kylin.engine.spark-conf.spark.sql.catalog.spark_catalog.type=hive
+
+# S3/MinIO configuration for build engine
+kylin.engine.spark-conf.spark.hadoop.fs.s3a.endpoint=http://minio:9000
+kylin.engine.spark-conf.spark.hadoop.fs.s3a.access.key=admin
+kylin.engine.spark-conf.spark.hadoop.fs.s3a.secret.key=password123
+kylin.engine.spark-conf.spark.hadoop.fs.s3a.path.style.access=true
+kylin.engine.spark-conf.spark.hadoop.fs.s3a.impl=org.apache.hadoop.fs.s3a.S3AFileSystem
+
+# Query engine configuration (same settings)
+kylin.storage.columnar.spark-conf.spark.sql.extensions=org.apache.iceberg.spark.extensions.IcebergSparkSessionExtensions
+kylin.storage.columnar.spark-conf.spark.sql.catalog.spark_catalog=org.apache.iceberg.spark.SparkSessionCatalog
+kylin.storage.columnar.spark-conf.spark.sql.catalog.spark_catalog.type=hive
+kylin.storage.columnar.spark-conf.spark.hadoop.fs.s3a.endpoint=http://minio:9000
+kylin.storage.columnar.spark-conf.spark.hadoop.fs.s3a.access.key=admin
+kylin.storage.columnar.spark-conf.spark.hadoop.fs.s3a.secret.key=password123
+kylin.storage.columnar.spark-conf.spark.hadoop.fs.s3a.path.style.access=true
+kylin.storage.columnar.spark-conf.spark.hadoop.fs.s3a.impl=org.apache.hadoop.fs.s3a.S3AFileSystem
+
+# Warehouse location
+kylin.engine.spark-conf.spark.sql.catalog.spark_catalog.warehouse=hdfs://localhost:9000/user/hive3/warehouse
+kylin.storage.columnar.spark-conf.spark.sql.catalog.spark_catalog.warehouse=hdfs://localhost:9000/user/hive3/warehouse

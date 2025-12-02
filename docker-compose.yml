@@ -1,0 +1,80 @@
+version: '3.8'
+
+services:
+  # ============================================
+  # MinIO - S3-совместимое хранилище для Iceberg
+  # ============================================
+  minio:
+    image: minio/minio:latest
+    container_name: minio
+    environment:
+      - MINIO_ROOT_USER=admin
+      - MINIO_ROOT_PASSWORD=password123
+    ports:
+      - "9000:9000"   # S3 API
+      - "9001:9001"   # Web Console
+    command: server /data --console-address ":9001"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - kylin-network
+
+  # ============================================
+  # Apache Kylin 5 с поддержкой Iceberg
+  # ============================================
+  kylin:
+    image: apachekylin/apache-kylin-standalone:5.0.2-GA
+    container_name: kylin5
+    hostname: localhost
+    environment:
+      - TZ=Europe/Moscow
+    ports:
+      - "7070:7070"   # Kylin Web UI
+      - "8088:8088"   # YARN ResourceManager
+      - "9870:9870"   # HDFS NameNode
+      - "8032:8032"
+      - "8042:8042"
+      - "2181:2181"   # Zookeeper
+    volumes:
+      - ./kylin-config/core-site.xml:/opt/hadoop-3.2.4/etc/hadoop/core-site.xml:ro
+      - ./kylin-config/kylin.properties.append:/tmp/kylin.properties.append:ro
+      - ./kylin-config/iceberg-hive-runtime-1.7.1.jar:/opt/apache-hive-3.1.3-bin/lib/iceberg-hive-runtime-1.7.1.jar:ro
+      - ./kylin-config/init-iceberg.sh:/tmp/init-iceberg.sh:ro
+    deploy:
+      resources:
+        limits:
+          memory: 10G
+    depends_on:
+      minio:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "-u", "ADMIN:KYLIN", "http://localhost:7070/kylin/api/projects"]
+      interval: 30s
+      timeout: 10s
+      retries: 20
+      start_period: 180s
+    networks:
+      - kylin-network
+
+  # ============================================
+  # Mondrian OLAP Server на Tomcat
+  # ============================================
+  mondrian:
+    image: tomcat:9-jdk11
+    container_name: mondrian
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./mondrian/xmondrian.war:/usr/local/tomcat/webapps/xmondrian.war
+    depends_on:
+      kylin:
+        condition: service_healthy
+    networks:
+      - kylin-network
+
+networks:
+  kylin-network:
+    driver: bridge
